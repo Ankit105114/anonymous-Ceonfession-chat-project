@@ -1,0 +1,26 @@
+{
+  "name": "campus-anonymous-board",
+  "version": "1.0.0",
+  "description": "A NoSQL anonymous posting board with MongoDB, Firebase Auth, Realtime DB, and Hosting",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "server": "node backend/server.js",
+    "build": "echo 'No build step needed for static site'",
+    "deploy": "firebase deploy",
+    "test": "echo \"No tests specified\""
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "mongodb": "^6.1.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "firebase-admin": "^11.10.1"
+  },
+  "devDependencies": {
+    "firebase-tools": "^12.5.4"
+  },
+  "keywords": ["campus", "anonymous", "posting", "board", "nosql", "mongodb", "firebase"],
+  "author": "Student",
+  "license": "MIT"
+}

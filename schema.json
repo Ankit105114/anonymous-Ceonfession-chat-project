@@ -1,0 +1,305 @@
+{
+  "database": "campus_board",
+  "description": "MongoDB Schema for Campus Anonymous Board - NoSQL database design for anonymous posting with auto-expiration",
+  "version": "1.0",
+  "collections": {
+    "posts": {
+      "description": "Store all anonymous posts with auto-expiration functionality",
+      "indexes": [
+        {
+          "name": "ttl_expiration",
+          "fields": { "expiresAt": 1 },
+          "options": { "expireAfterSeconds": 0 }
+        },
+        {
+          "name": "active_posts_by_time",
+          "fields": { "isActive": 1, "timestamp": -1 }
+        },
+        {
+          "name": "location_filter",
+          "fields": { "location.building": 1, "isActive": 1 }
+        },
+        {
+          "name": "user_posts",
+          "fields": { "anonymousUserId": 1 }
+        }
+      ],
+      "validation": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["postId", "title", "content", "timestamp", "expiresAt", "anonymousUserId"],
+          "properties": {
+            "postId": { "bsonType": "string" },
+            "title": { "bsonType": "string", "maxLength": 100 },
+            "content": { "bsonType": "string", "maxLength": 500 },
+            "timestamp": { "bsonType": "long" },
+            "expiresAt": { "bsonType": "date" },
+            "anonymousUserId": { "bsonType": "string" },
+            "tags": { "bsonType": "array", "items": { "bsonType": "string" } },
+            "isActive": { "bsonType": "bool" },
+            "engagement": {
+              "bsonType": "object",
+              "properties": {
+                "views": { "bsonType": "int", "minimum": 0 },
+                "reports": { "bsonType": "int", "minimum": 0 }
+              }
+            }
+          }
+        }
+      },
+      "sample_documents": [
+        {
+          "_id": { "$oid": "64f8b2a1e4b0c1234567890a" },
+          "postId": "1726502400000_abc123",
+          "title": "Campus WiFi Issues",
+          "content": "Anyone else having trouble with WiFi in the library today? It's been really slow.",
+          "timestamp": 1726502400000,
+          "expiresAt": { "$date": "2025-09-17T16:00:00.000Z" },
+          "anonymousUserId": "anon_1726502400_xyz789",
+          "tags": ["campus", "wifi", "library"],
+          "isActive": true,
+          "moderationStatus": "approved",
+          "engagement": {
+            "views": 23,
+            "reports": 0
+          },
+          "location": {
+            "building": "library",
+            "campus": "main"
+          }
+        },
+        {
+          "_id": { "$oid": "64f8b2a1e4b0c1234567890b" },
+          "postId": "1726502500000_def456",
+          "title": "Great Food at Cafeteria Today",
+          "content": "The new chef is amazing! Try the pasta, it's incredible. Finally some good food on campus.",
+          "timestamp": 1726502500000,
+          "expiresAt": { "$date": "2025-09-17T17:00:00.000Z" },
+          "anonymousUserId": "anon_1726502500_abc456",
+          "tags": ["food", "cafeteria", "recommendation"],
+          "isActive": true,
+          "moderationStatus": "approved",
+          "engagement": {
+            "views": 45,
+            "reports": 0
+          },
+          "location": {
+            "building": "cafeteria",
+            "campus": "main"
+          }
+        },
+        {
+          "_id": { "$oid": "64f8b2a1e4b0c1234567890c" },
+          "postId": "1726502600000_ghi789",
+          "title": "Study Group for CS101",
+          "content": "Looking for people to form a study group for CS101 final exam. Meet at library every Tuesday 7pm?",
+          "timestamp": 1726502600000,
+          "expiresAt": { "$date": "2025-09-17T18:00:00.000Z" },
+          "anonymousUserId": "anon_1726502600_def789",
+          "tags": ["study", "cs101", "library", "group"],
+          "isActive": true,
+          "moderationStatus": "approved",
+          "engagement": {
+            "views": 67,
+            "reports": 0
+          },
+          "location": {
+            "building": "library",
+            "campus": "main"
+          }
+        }
+      ]
+    },
+    "anonymous_users": {
+      "description": "Track anonymous sessions without storing personal information",
+      "indexes": [
+        {
+          "name": "ttl_session_expiration",
+          "fields": { "expiresAt": 1 },
+          "options": { "expireAfterSeconds": 0 }
+        },
+        {
+          "name": "session_lookup",
+          "fields": { "sessionId": 1 }
+        },
+        {
+          "name": "user_lookup",
+          "fields": { "anonymousUserId": 1 }
+        }
+      ],
+      "sample_documents": [
+        {
+          "_id": { "$oid": "64f8b2a1e4b0c1234567891a" },
+          "anonymousUserId": "anon_1726502400_xyz789",
+          "sessionId": "sess_abc123def456",
+          "createdAt": { "$date": "2025-09-16T16:00:00.000Z" },
+          "lastActive": { "$date": "2025-09-16T16:30:00.000Z" },
+          "expiresAt": { "$date": "2025-09-23T16:00:00.000Z" },
+          "postCount": 3,
+          "isBlocked": false,
+          "deviceFingerprint": "hash_device_info_123"
+        },
+        {
+          "_id": { "$oid": "64f8b2a1e4b0c1234567891b" },
+          "anonymousUserId": "anon_1726502500_abc456",
+          "sessionId": "sess_def456ghi789",
+          "createdAt": { "$date": "2025-09-16T17:00:00.000Z" },
+          "lastActive": { "$date": "2025-09-16T17:15:00.000Z" },
+          "expiresAt": { "$date": "2025-09-23T17:00:00.000Z" },
+          "postCount": 1,
+          "isBlocked": false,
+          "deviceFingerprint": "hash_device_info_456"
+        }
+      ]
+    },
+    "campus_config": {
+      "description": "Store application configuration and campus-specific settings",
+      "indexes": [
+        {
+          "name": "config_type_lookup",
+          "fields": { "configType": 1 }
+        },
+        {
+          "name": "last_updated",
+          "fields": { "lastUpdated": -1 }
+        }
+      ],
+      "sample_documents": [
+        {
+          "_id": { "$oid": "64f8b2a1e4b0c1234567892a" },
+          "configType": "post_settings",
+          "postExpiryHours": 24,
+          "maxPostsPerUser": 10,
+          "maxPostLength": 500,
+          "allowedBuildings": ["library", "cafeteria", "dorms", "academic"],
+          "moderationEnabled": true,
+          "bannedWords": ["spam", "inappropriate", "offensive"],
+          "lastUpdated": { "$date": "2025-09-16T10:00:00.000Z" }
+        },
+        {
+          "_id": { "$oid": "64f8b2a1e4b0c1234567892b" },
+          "configType": "campus_info",
+          "campusName": "Main Campus",
+          "timeZone": "America/New_York",
+          "adminContact": "admin@campus.edu",
+          "maintenanceMode": false,
+          "features": {
+            "anonymousPosting": true,
+            "postModeration": true,
+            "buildingFilter": true,
+            "analytics": true
+          },
+          "lastUpdated": { "$date": "2025-09-16T09:00:00.000Z" }
+        }
+      ]
+    },
+    "analytics": {
+      "description": "Track usage patterns for insights (anonymized data)",
+      "indexes": [
+        {
+          "name": "date_lookup",
+          "fields": { "date": 1 }
+        },
+        {
+          "name": "recent_analytics",
+          "fields": { "date": -1 }
+        }
+      ],
+      "sample_documents": [
+        {
+          "_id": { "$oid": "64f8b2a1e4b0c1234567893a" },
+          "date": { "$date": "2025-09-16T00:00:00.000Z" },
+          "metrics": {
+            "totalPosts": 45,
+            "activePosts": 32,
+            "expiredPosts": 13,
+            "uniqueUsers": 28,
+            "averagePostLifetime": 18.5
+          },
+          "buildingActivity": {
+            "library": 15,
+            "cafeteria": 12,
+            "dorms": 18,
+            "academic": 5
+          },
+          "hourlyActivity": [2, 1, 0, 0, 1, 3, 8, 12, 15, 18, 22, 25, 20, 15, 12, 8, 6, 4, 3, 2, 2, 1, 1, 1],
+          "topTags": [
+            { "tag": "wifi", "count": 8 },
+            { "tag": "food", "count": 12 },
+            { "tag": "study", "count": 15 },
+            { "tag": "library", "count": 10 }
+          ]
+        },
+        {
+          "_id": { "$oid": "64f8b2a1e4b0c1234567893b" },
+          "date": { "$date": "2025-09-15T00:00:00.000Z" },
+          "metrics": {
+            "totalPosts": 38,
+            "activePosts": 25,
+            "expiredPosts": 13,
+            "uniqueUsers": 22,
+            "averagePostLifetime": 19.2
+          },
+          "buildingActivity": {
+            "library": 12,
+            "cafeteria": 8,
+            "dorms": 15,
+            "academic": 3
+          },
+          "hourlyActivity": [1, 0, 0, 0, 0, 2, 5, 8, 12, 15, 18, 20, 18, 12, 10, 6, 4, 3, 2, 1, 1, 0, 0, 0],
+          "topTags": [
+            { "tag": "weekend", "count": 6 },
+            { "tag": "events", "count": 9 },
+            { "tag": "dorms", "count": 11 },
+            { "tag": "social", "count": 7 }
+          ]
+        }
+      ]
+    }
+  },
+  "design_principles": {
+    "denormalization": {
+      "rationale": "Read-heavy workload benefits from denormalized data",
+      "examples": [
+        "Anonymous User ID embedded in posts to avoid joins",
+        "Engagement metrics embedded for faster retrieval",
+        "Location data embedded for campus-specific filtering"
+      ]
+    },
+    "indexing_strategy": {
+      "ttl_indexes": "Automatic expiration using MongoDB TTL feature",
+      "compound_indexes": "Optimized for common query patterns",
+      "performance": "Designed for fast reads and efficient filtering"
+    },
+    "sharding_strategy": {
+      "shard_key": "{ 'location.campus': 1, 'timestamp': 1 }",
+      "benefits": [
+        "Campus-based distribution for natural data separation",
+        "Time-based ordering for efficient range queries",
+        "Prevents hotspots with even distribution"
+      ]
+    }
+  },
+  "common_queries": {
+    "get_active_posts": {
+      "query": "db.posts.find({ isActive: true }).sort({ timestamp: -1 }).limit(20)",
+      "description": "Get most recent active posts"
+    },
+    "get_posts_by_building": {
+      "query": "db.posts.find({ 'location.building': 'library', isActive: true }).sort({ timestamp: -1 })",
+      "description": "Filter posts by campus building"
+    },
+    "cleanup_expired_posts": {
+      "query": "db.posts.deleteMany({ expiresAt: { $lt: new Date() } })",
+      "description": "Manual cleanup of expired posts (TTL handles this automatically)"
+    },
+    "user_post_count": {
+      "query": "db.posts.countDocuments({ anonymousUserId: 'anon_123', isActive: true })",
+      "description": "Count active posts by anonymous user"
+    },
+    "daily_analytics": {
+      "query": "db.analytics.findOne({ date: { $gte: new Date('2025-09-16T00:00:00.000Z'), $lt: new Date('2025-09-17T00:00:00.000Z') } })",
+      "description": "Get analytics for specific date"
+    }
+  }
+}
